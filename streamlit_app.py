@@ -120,16 +120,19 @@ def init_state() -> None:
         st.session_state.messages = []
     if "api_base" not in st.session_state:
         st.session_state.api_base = DEFAULT_API_BASE
+    if "chat_awaiting_reply" not in st.session_state:
+        st.session_state.chat_awaiting_reply = False
 
 
 def main() -> None:
-    init_state()
-
+    # Must be the first Streamlit command (before session_state / other widgets).
     st.set_page_config(
         page_title="Nibble — Food & Nutrition",
         page_icon="🥗",
         layout="wide",
     )
+
+    init_state()
 
     st.title("Nibble")
     st.caption(
@@ -179,6 +182,7 @@ def main() -> None:
                         data = analyze_food(_api_base(), raw, ctype)
                         st.session_state.pop("analyze_error", None)
                         st.session_state.nutrition = data
+                        st.session_state.chat_awaiting_reply = False
                         name = data.get("food_name", "this meal")
                         st.session_state.messages = [
                             {
@@ -198,6 +202,7 @@ def main() -> None:
                 if st.button("Clear", use_container_width=True):
                     st.session_state.nutrition = None
                     st.session_state.messages = []
+                    st.session_state.chat_awaiting_reply = False
                     st.session_state.pop("analyze_error", None)
 
         err = st.session_state.get("analyze_error")
@@ -220,32 +225,52 @@ def main() -> None:
     st.divider()
     st.subheader("Chat")
 
-    if st.session_state.nutrition is None:
-        st.chat_input(
-            "Analyze a meal first to chat…",
-            disabled=True,
-        )
-    else:
-        for msg in st.session_state.messages:
-            with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
+    nutrition_ready = st.session_state.nutrition is not None
 
-        if prompt := st.chat_input("Ask about portions, swaps, or how this fits your day…"):
-            st.session_state.messages.append({"role": "user", "content": prompt})
-            try:
-                reply = food_chat(_api_base(), st.session_state.nutrition, st.session_state.messages)
-                st.session_state.messages.append({"role": "assistant", "content": reply})
-            except httpx.HTTPStatusError as e:
-                st.session_state.messages.append(
-                    {
-                        "role": "assistant",
-                        "content": f"Sorry—something went wrong ({e.response.status_code}). {_err_body(e)}",
-                    }
-                )
-            except Exception as e:
-                st.session_state.messages.append(
-                    {"role": "assistant", "content": f"Sorry—could not reach the chat API: {e}"}
-                )
+    # 1) Show full history (user bubble appears on the run right after we append + rerun).
+    for msg in st.session_state.messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    # 2) If we just appended a user message, fetch the assistant reply (spinner here).
+    if nutrition_ready and st.session_state.chat_awaiting_reply:
+        last = st.session_state.messages[-1] if st.session_state.messages else None
+        if last and last["role"] == "user":
+            assistant_text: str | None = None
+            with st.chat_message("assistant"):
+                with st.spinner("Thinking…"):
+                    try:
+                        assistant_text = food_chat(
+                            _api_base(),
+                            st.session_state.nutrition,
+                            st.session_state.messages,
+                        )
+                    except httpx.HTTPStatusError as e:
+                        assistant_text = (
+                            f"Sorry—something went wrong ({e.response.status_code}). {_err_body(e)}"
+                        )
+                    except Exception as e:
+                        assistant_text = f"Sorry—could not reach the chat API: {e}"
+                if assistant_text is not None:
+                    st.markdown(assistant_text)
+            if assistant_text is not None:
+                st.session_state.messages.append({"role": "assistant", "content": assistant_text})
+            st.session_state.chat_awaiting_reply = False
+            st.rerun()
+
+    # 3) Input stays at the bottom; one stable widget avoids remount glitches.
+    prompt = st.chat_input(
+        "Analyze a meal first to chat…"
+        if not nutrition_ready
+        else "Ask about portions, swaps, or how this fits your day…",
+        disabled=not nutrition_ready,
+        key="nibble_chat_input",
+    )
+
+    if prompt and nutrition_ready:
+        st.session_state.messages.append({"role": "user", "content": prompt})
+        st.session_state.chat_awaiting_reply = True
+        st.rerun()
 
 
 def _err_body(e: httpx.HTTPStatusError) -> str:
