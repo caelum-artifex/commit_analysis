@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nibble — Food & Nutrition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Libre+Franklin:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f1419;
+        --panel: #1a222d;
+        --elevated: #222c38;
+        --border: #2d3a4a;
+        --text: #e8eef5;
+        --muted: #8fa3b8;
+        --accent: #3ecf8e;
+        --accent-dim: #2a9d66;
+        --warn: #f4b942;
+        --danger: #e85d75;
+        --label-paper: #faf8f5;
+        --label-ink: #1a1a1a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "DM Sans", system-ui, sans-serif;
+        background: radial-gradient(1200px 600px at 10% -10%, #1a2f28 0%, transparent 55%),
+          radial-gradient(900px 500px at 100% 0%, #1e2740 0%, transparent 50%), var(--bg);
+        color: var(--text);
+      }
+
+      .shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      header h1 {
+        font-family: "Libre Franklin", sans-serif;
+        font-size: 1.75rem;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+
+      header p {
+        margin: 0.35rem 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+        max-width: 36rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.25rem 1.35rem;
+      }
+
+      .card h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0 0 1rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .upload-zone {
+        border: 2px dashed var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        background: var(--elevated);
+      }
+
+      .upload-zone:hover,
+      .upload-zone:focus-within {
+        border-color: var(--accent-dim);
+        background: #26303d;
+      }
+
+      .upload-zone input {
+        display: none;
+      }
+
+      .upload-zone strong {
+        display: block;
+        margin-bottom: 0.35rem;
+      }
+
+      .preview-wrap {
+        margin-top: 1rem;
+        display: none;
+      }
+
+      .preview-wrap.visible {
+        display: block;
+      }
+
+      .preview-wrap img {
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      button {
+        font-family: inherit;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        padding: 0.65rem 1.2rem;
+        cursor: pointer;
+        transition: transform 0.1s, opacity 0.2s;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+        color: #0a120e;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
+      /* FDA-style label */
+      .nf {
+        background: var(--label-paper);
+        color: var(--label-ink);
+        border-radius: 4px;
+        padding: 0.75rem 1rem 1rem;
+        font-size: 0.8125rem;
+        line-height: 1.35;
+        box-shadow: inset 0 0 0 1px #ccc;
+      }
+
+      .nf-title {
+        font-family: "Libre Franklin", sans-serif;
+        font-size: 1.65rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        border-bottom: 8px solid #000;
+        padding-bottom: 0.2rem;
+        margin-bottom: 0.35rem;
+      }
+
+      .nf-serving {
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .nf-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border-bottom: 1px solid #333;
+        padding: 0.2rem 0;
+      }
+
+      .nf-row.thick {
+        border-bottom: 4px solid #000;
+      }
+
+      .nf-cal {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 8px solid #000;
+        padding: 0.35rem 0 0.25rem;
+      }
+
+      .nf-cal strong {
+        font-size: 1.75rem;
+      }
+
+      .nf-indent {
+        padding-left: 0.75rem;
+        font-size: 0.78rem;
+      }
+
+      .nf-dv-head {
+        text-align: right;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin: 0.25rem 0 0;
+      }
+
+      .nf-foot {
+        font-size: 0.68rem;
+        margin-top: 0.5rem;
+        color: #333;
+      }
+
+      .summary-box {
+        margin-top: 1rem;
+        padding: 0.85rem 1rem;
+        background: var(--elevated);
+        border-radius: 10px;
+        border-left: 3px solid var(--accent);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .summary-box.warn {
+        border-left-color: var(--warn);
+      }
+
+      .chat-log {
+        min-height: 220px;
+        max-height: 360px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        padding-right: 0.25rem;
+      }
+
+      .bubble {
+        max-width: 92%;
+        padding: 0.65rem 0.85rem;
+        border-radius: 12px;
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+
+      .bubble.user {
+        align-self: flex-end;
+        background: #2a3644;
+        border: 1px solid var(--border);
+      }
+
+      .bubble.assistant {
+        align-self: flex-start;
+        background: #1e2a22;
+        border: 1px solid #2d4a3a;
+      }
+
+      .chat-input-row {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.85rem;
+      }
+
+      .chat-input-row input {
+        flex: 1;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--elevated);
+        color: var(--text);
+        padding: 0.65rem 0.85rem;
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+
+      .chat-input-row input:focus {
+        outline: 2px solid var(--accent-dim);
+        border-color: transparent;
+      }
+
+      .status {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 0.5rem;
+        min-height: 1.2em;
+      }
+
+      .error {
+        color: var(--danger);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+      }
+
+      footer {
+        margin-top: 3rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+
+      .placeholder-hint {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div>
+          <h1>Nibble</h1>
+          <p>
+            Upload a photo of your meal. You’ll get an FDA-style nutrition estimate and a calm,
+            practical conversation about what’s on your plate.
+          </p>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <h2>1. Photo</h2>
+          <label class="upload-zone" id="dropzone" tabindex="0">
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+            <strong>Drop an image or click to browse</strong>
+            <span class="muted">JPEG, PNG, WebP, or GIF</span>
+          </label>
+          <div class="preview-wrap" id="previewWrap">
+            <img id="preview" alt="Your food preview" />
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-primary" id="analyzeBtn" disabled>Analyze meal</button>
+            <button type="button" class="btn-ghost" id="clearBtn" disabled>Clear</button>
+          </div>
+          <div class="status" id="analyzeStatus"></div>
+          <div class="error" id="analyzeError"></div>
+          <p class="placeholder-hint">
+            Estimates are from AI vision, not lab testing—use them as a guide, not a diagnosis.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>2. Nutrition facts (estimate)</h2>
+          <div id="labelEmpty" class="placeholder-hint">
+            Your label will appear here after analysis.
+          </div>
+          <div id="labelContent" style="display: none">
+            <div class="nf" id="nfRoot"></div>
+            <div class="summary-box" id="healthSummary"></div>
+            <div class="summary-box warn" id="confidenceNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem">
+        <h2>3. Conversation</h2>
+        <div class="placeholder-hint" id="chatLocked">
+          Analyze a meal first to unlock chat—replies stay consistent with the label above.
+        </div>
+        <div id="chatPanel" style="display: none">
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <div class="chat-input-row">
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Ask about portions, swaps, or how this fits your day…"
+              autocomplete="off"
+            />
+            <button type="button" class="btn-primary" id="sendBtn">Send</button>
+          </div>
+          <div class="status" id="chatStatus"></div>
+          <div class="error" id="chatError"></div>
+        </div>
+      </div>
+
+      <footer>
+        <p>
+          How to read labels:
+          <a href="https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-labell" target="_blank" rel="noopener">FDA — Nutrition Facts Label</a>
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      const state = {
+        nutrition: null,
+        messages: [],
+      };
+
+      function formatApiError(data, fallback) {
+        const d = data && data.detail;
+        if (typeof d === "string") return d;
+        if (Array.isArray(d))
+          return d.map((x) => (x.msg ? `${x.loc?.join?.(".") || "field"}: ${x.msg}` : JSON.stringify(x))).join("; ");
+        if (d && typeof d === "object") return JSON.stringify(d);
+        return fallback;
+      }
+
+      const fileInput = $("file");
+      const dropzone = $("dropzone");
+      const previewWrap = $("previewWrap");
+      const preview = $("preview");
+      const analyzeBtn = $("analyzeBtn");
+      const clearBtn = $("clearBtn");
+      const analyzeStatus = $("analyzeStatus");
+      const analyzeError = $("analyzeError");
+      const labelEmpty = $("labelEmpty");
+      const labelContent = $("labelContent");
+      const nfRoot = $("nfRoot");
+      const healthSummary = $("healthSummary");
+      const confidenceNote = $("confidenceNote");
+      const chatLocked = $("chatLocked");
+      const chatPanel = $("chatPanel");
+      const chatLog = $("chatLog");
+      const chatInput = $("chatInput");
+      const sendBtn = $("sendBtn");
+      const chatStatus = $("chatStatus");
+      const chatError = $("chatError");
+
+      function fmtDv(v) {
+        if (v === null || v === undefined) return "—";
+        return `${v}%`;
+      }
+
+      function fmtG(n) {
+        if (n === null || n === undefined) return "—";
+        return `${Number(n).toFixed(1)}g`;
+      }
+
+      function fmtMg(n) {
+        if (n === null || n === undefined) return "—";
+        return `${Math.round(Number(n))}mg`;
+      }
+
+      function fmtMcg(n) {
+        if (n === null || n === undefined) return "—";
+        return `${Number(n).toFixed(1)}mcg`;
+      }
+
+      function renderLabel(n) {
+        const dv = n.percent_daily_value || {};
+        nfRoot.innerHTML = `
+          <div class="nf-title">Nutrition Facts</div>
+          <div class="nf-row thick">
+            <span class="nf-serving">Serving size ${escapeHtml(n.serving_size)}</span>
+          </div>
+          ${
+            n.servings_per_container != null
+              ? `<div class="nf-row"><span>Servings per container</span><span>${escapeHtml(
+                  String(n.servings_per_container),
+                )}</span></div>`
+              : ""
+          }
+          <div class="nf-cal">
+            <span><strong>Calories</strong></span>
+            <strong>${escapeHtml(String(n.calories))}</strong>
+          </div>
+          <p class="nf-dv-head">% Daily Value*</p>
+          <div class="nf-row thick">
+            <span><strong>Total Fat</strong> ${fmtG(n.total_fat_g)}</span>
+            <span><strong>${fmtDv(dv.total_fat)}</strong></span>
+          </div>
+          <div class="nf-row nf-indent">
+            <span>Saturated Fat ${fmtG(n.saturated_fat_g)}</span>
+            <span>${fmtDv(dv.saturated_fat)}</span>
+          </div>
+          <div class="nf-row nf-indent"><span>Trans Fat ${fmtG(n.trans_fat_g)}</span><span></span></div>
+          <div class="nf-row">
+            <span><strong>Cholesterol</strong> ${fmtMg(n.cholesterol_mg)}</span>
+            <span><strong>${fmtDv(dv.cholesterol)}</strong></span>
+          </div>
+          <div class="nf-row">
+            <span><strong>Sodium</strong> ${fmtMg(n.sodium_mg)}</span>
+            <span><strong>${fmtDv(dv.sodium)}</strong></span>
+          </div>
+          <div class="nf-row thick">
+            <span><strong>Total Carbohydrate</strong> ${fmtG(n.total_carbohydrate_g)}</span>
+            <span><strong>${fmtDv(dv.total_carbohydrate)}</strong></span>
+          </div>
+          <div class="nf-row nf-indent">
+            <span>Dietary Fiber ${fmtG(n.dietary_fiber_g)}</span>
+            <span>${fmtDv(dv.dietary_fiber)}</span>
+          </div>
+          <div class="nf-row nf-indent">
+            <span>Total Sugars ${fmtG(n.total_sugars_g)}</span>
+            <span></span>
+          </div>
+          <div class="nf-row nf-indent">
+            <span>Includes ${fmtG(n.added_sugars_g)} Added Sugars</span>
+            <span>${fmtDv(dv.added_sugars)}</span>
+          </div>
+          <div class="nf-row thick">
+            <span><strong>Protein</strong> ${fmtG(n.protein_g)}</span>
+            <span>${dv.protein != null ? `<strong>${fmtDv(dv.protein)}</strong>` : ""}</span>
+          </div>
+          <div class="nf-row"><span>Vitamin D ${fmtMcg(n.vitamin_d_mcg)}</span><span>${fmtDv(dv.vitamin_d)}</span></div>
+          <div class="nf-row"><span>Calcium ${fmtMg(n.calcium_mg)}</span><span>${fmtDv(dv.calcium)}</span></div>
+          <div class="nf-row"><span>Iron ${fmtMg(n.iron_mg)}</span><span>${fmtDv(dv.iron)}</span></div>
+          <div class="nf-row"><span>Potassium ${fmtMg(n.potassium_mg)}</span><span>${fmtDv(dv.potassium)}</span></div>
+          <p class="nf-foot">${escapeHtml(n.footnote || "")}</p>
+        `;
+        healthSummary.textContent = n.health_summary || "";
+        confidenceNote.textContent = n.confidence_note || "";
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function appendBubble(role, text) {
+        const div = document.createElement("div");
+        div.className = `bubble ${role}`;
+        div.textContent = text;
+        chatLog.appendChild(div);
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function setChatEnabled(on) {
+        chatLocked.style.display = on ? "none" : "block";
+        chatPanel.style.display = on ? "block" : "none";
+      }
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener("change", () => {
+        const f = fileInput.files?.[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        preview.src = url;
+        previewWrap.classList.add("visible");
+        analyzeBtn.disabled = false;
+        clearBtn.disabled = false;
+        analyzeError.textContent = "";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        fileInput.value = "";
+        previewWrap.classList.remove("visible");
+        preview.removeAttribute("src");
+        analyzeBtn.disabled = true;
+        clearBtn.disabled = true;
+        state.nutrition = null;
+        state.messages = [];
+        labelEmpty.style.display = "block";
+        labelContent.style.display = "none";
+        chatLog.innerHTML = "";
+        setChatEnabled(false);
+        analyzeStatus.textContent = "";
+      });
+
+      analyzeBtn.addEventListener("click", async () => {
+        const f = fileInput.files?.[0];
+        if (!f) return;
+        analyzeError.textContent = "";
+        analyzeStatus.textContent = "Analyzing your photo…";
+        analyzeBtn.disabled = true;
+
+        const fd = new FormData();
+        fd.append("file", f);
+
+        try {
+          const res = await fetch("/api/analyze-food", { method: "POST", body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(formatApiError(data, res.statusText || "Analysis failed"));
+          }
+          state.nutrition = data;
+          state.messages = [];
+          labelEmpty.style.display = "none";
+          labelContent.style.display = "block";
+          renderLabel(data);
+          chatLog.innerHTML = "";
+          appendBubble(
+            "assistant",
+            `Here’s what I’m seeing for “${data.food_name}.” What would you like to know—portion size, sodium, or ideas to balance the rest of your day?`,
+          );
+          state.messages.push({
+            role: "assistant",
+            content: chatLog.lastChild.textContent,
+          });
+          setChatEnabled(true);
+          chatInput.focus();
+          analyzeStatus.textContent = "Done.";
+        } catch (e) {
+          analyzeError.textContent = e.message || String(e);
+          analyzeStatus.textContent = "";
+        } finally {
+          analyzeBtn.disabled = false;
+        }
+      });
+
+      async function sendChat() {
+        const text = chatInput.value.trim();
+        if (!text || !state.nutrition) return;
+        chatError.textContent = "";
+        chatStatus.textContent = "";
+        appendBubble("user", text);
+        state.messages.push({ role: "user", content: text });
+        chatInput.value = "";
+        sendBtn.disabled = true;
+        chatStatus.textContent = "Thinking…";
+
+        try {
+          const res = await fetch("/api/food-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              nutrition: state.nutrition,
+              messages: state.messages,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(formatApiError(data, res.statusText || "Chat failed"));
+          }
+          appendBubble("assistant", data.message);
+          state.messages.push({ role: "assistant", content: data.message });
+        } catch (e) {
+          chatError.textContent = e.message || String(e);
+        } finally {
+          sendBtn.disabled = false;
+          chatStatus.textContent = "";
+        }
+      }
+
+      sendBtn.addEventListener("click", sendChat);
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendChat();
+      });
+    </script>
+  </body>
+</html>
